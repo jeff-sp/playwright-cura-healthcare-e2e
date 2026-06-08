@@ -1,0 +1,40 @@
+{
+  "name": "cura-healthcare-playwright-framework",
+  "version": "1.0.0",
+  "engines": {
+    "node": "22.11.0",
+    "npm": "11.16.0"
+  },
+  "description": "Scalable Playwright E2E automation framework targeting the CURA Healthcare Service application.",
+  "main": "index.js",
+  "scripts": {
+    "clean": "rimraf playwright-report test-results",
+    "pretest": "npm run clean",
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:ui": "npx playwright test --ui",
+    "test:chromium": "npx playwright test --project=chromium",
+    "test:firefox": "npx playwright test --project=firefox",
+    "test:webkit": "npx playwright test --project=webkit",
+    "test:ci": "npx playwright test --workers=2 --retries=1",
+    "report": "npx playwright show-report"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "automation",
+    "e2e",
+    "testing",
+    "qa",
+    "cura-healthcare"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/node": "^25.9.2",
+    "dotenv": "^16.4.5",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.7.3"
+  }
+}

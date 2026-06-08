@@ -1,0 +1,35 @@
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Playwright execution outputs
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Local configuration and environment variables
+.env
+.env.local
+.env.*.local
+
+# Playwright state preservation files (Contains local cookies/auth tokens)
+.auth/
+auth.json
+
+# Build and transpile compilation output
+dist/
+out/
+
+# IDE / Editor configuration
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS generated system files
+.DS_Store
+Thumbs.db
