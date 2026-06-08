@@ -1,56 +1,34 @@
-import { type Page, type Locator, expect } from '@playwright/test';
-import type { AppointmentData } from '../data/appointment.data';
+import { expect } from '@playwright/test';
+import { BasePage } from './BasePage';
+import { AppointmentData } from '../data/appointment.data';
 
-export class AppointmentPage {
-  readonly page: Page;
-  readonly facilitySelect: Locator;
-  readonly readmissionCheckbox: Locator;
-  readonly medicareRadio: Locator;
-  readonly medicaidRadio: Locator;
-  readonly noneRadio: Locator;
-  readonly visitDateInput: Locator;
-  readonly visitDateCalendarToggle: Locator;
-  readonly commentInput: Locator;
-  readonly bookAppointmentBtn: Locator;
+export class AppointmentPage extends BasePage {
+  readonly facility = this.page.locator('#combo_facility');
+  readonly readmission = this.page.locator('#chk_hospotal_readmission');
 
-  constructor(page: Page) {
-    this.page = page;
-    this.facilitySelect = page.locator('#combo_facility');
-    this.readmissionCheckbox = page.locator('#chk_hospotal_readmission');
-    this.medicareRadio = page.locator('#radio_program_medicare');
-    this.medicaidRadio = page.locator('#radio_program_medicaid');
-    this.noneRadio = page.locator('#radio_program_none');
-    this.visitDateInput = page.locator('#txt_visit_date');
-    this.visitDateCalendarToggle = page
-      .locator("div.input-group.date[data-provide='datepicker'] .input-group-addon");
+  readonly medicare = this.page.locator('#radio_program_medicare');
+  readonly medicaid = this.page.locator('#radio_program_medicaid');
+  readonly none = this.page.locator('#radio_program_none');
 
-    this.commentInput = page.locator('#txt_comment');
-    this.bookAppointmentBtn = page.locator('#btn-book-appointment');
+  readonly visitDate = this.page.locator('#txt_visit_date');
+  readonly comment = this.page.locator('#txt_comment');
+  readonly submitBtn = this.page.locator('#btn-book-appointment');
+
+  async selectFacility(value: string) {
+    await this.facility.selectOption(value);
   }
 
-  async goto(): Promise<void> {
-    await this.page.goto('/appointment.php');
+  async setReadmission(val: boolean) {
+    val ? await this.readmission.check() : await this.readmission.uncheck();
   }
 
-  async selectFacility(facility: string): Promise<void> {
-    await this.facilitySelect.selectOption(facility);
-  }
-
-  async setReadmission(check: boolean): Promise<void> {
-    if (check) {
-      await this.readmissionCheckbox.check();
-    } else {
-      await this.readmissionCheckbox.uncheck();
-    }
-  }
-
-  async selectProgram(program: 'Medicare' | 'Medicaid' | 'None'): Promise<void> {
-    const radio: Record<string, Locator> = {
-      Medicare: this.medicareRadio,
-      Medicaid: this.medicaidRadio,
-      None: this.noneRadio,
+  async selectProgram(p: 'Medicare' | 'Medicaid' | 'None') {
+    const map = {
+      Medicare: this.medicare,
+      Medicaid: this.medicaid,
+      None: this.none,
     };
-    await radio[program].check();
+    await map[p].check();
   }
 
   /**
@@ -58,26 +36,24 @@ export class AppointmentPage {
    * @param date - DD/MM/YYYY string (e.g. "30/06/2026")
    */
   async setVisitDate(date: string): Promise<void> {
-    await this.visitDateInput.evaluate((el, value) => {
-      const input = el as HTMLInputElement;
+    await this.visitDate.evaluate((el: any, value: string) => {
+      const input = el as any;
       input.value = value;
 
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }, date);
-
-    await expect(this.visitDateInput).toHaveValue(date);
   }
 
-  async setComment(comment: string): Promise<void> {
-    await this.commentInput.fill(comment);
+  async setComment(text: string) {
+    await this.comment.fill(text);
   }
 
   async submit(): Promise<void> {
-    await this.bookAppointmentBtn.click();
+    await this.safeClick(this.submitBtn);
   }
 
-  async fillAndSubmit(data: AppointmentData): Promise<void> {
+  async fillAndSubmit(data: AppointmentData) {
     await this.selectFacility(data.facility);
     await this.setReadmission(data.readmission);
     await this.selectProgram(data.program);

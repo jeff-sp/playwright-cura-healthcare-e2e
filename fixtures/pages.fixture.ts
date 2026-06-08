@@ -28,14 +28,14 @@ export const test = base.extend<PageFixtures>({
    */
   authenticatedAppointmentPage: async ({ page }, use) => {
     const login = new LoginPage(page);
-    await login.goto();
+
+    await login.open();
+    await login.startAppointmentFlow();
     await login.login(
       process.env.CURA_USERNAME ?? 'John Doe',
-      process.env.CURA_PASSWORD ?? 'ThisIsNotAPassword',
+      process.env.CURA_PASSWORD ?? 'ThisIsNotAPassword'
     );
-    await use(new AppointmentPage(page));
-  },
-});
 
-// Re-export expect so tests only import from one place
-export { expect } from '@playwright/test';
+    await use(new AppointmentPage(page));
+  }
+});

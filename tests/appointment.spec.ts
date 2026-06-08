@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/pages.fixture';
+import { test } from '../fixtures/pages.fixture';
 import { DEFAULT_APPOINTMENT } from '../data/appointment.data';
 
 test.describe('CURA Healthcare — Appointment Booking', () => {
@@ -11,28 +11,27 @@ test.describe('CURA Healthcare — Appointment Booking', () => {
     await summaryPage.assertConfirmationMatches(DEFAULT_APPOINTMENT);
   });
 
-  test('rejects login with invalid credentials', async ({ loginPage, page }) => {
-    await loginPage.goto();
+  test('rejects login with invalid credentials', async ({ loginPage }) => {
+    await loginPage.open();
     await loginPage.login('wrong', 'credentials');
-    await page.pause();
-    await expect(loginPage.errorAlert).toBeVisible();
-    await expect(loginPage.errorAlert).toContainText('Login failed! Please ensure the username and password are valid.');
+    await loginPage.assertLoginFailed();
   });
 
-  const programVariants: Array<typeof DEFAULT_APPOINTMENT['program']> = [
-    'Medicare',
-    'Medicaid',
-    'None',
-  ];
+  test.describe('Healthcare program variants', () => {
+    const programVariants = ['Medicare', 'Medicaid', 'None'] as const;
 
-  for (const program of programVariants) {
-    test(`books appointment with ${program} healthcare program`, async ({
-      authenticatedAppointmentPage,
-      summaryPage,
-    }) => {
-      const data = { ...DEFAULT_APPOINTMENT, program };
-      await authenticatedAppointmentPage.fillAndSubmit(data);
-      await summaryPage.assertConfirmationMatches(data);
-    });
-  }
+    for (const program of programVariants) {
+      test(`books appointment with ${program}`, async ({ authenticatedAppointmentPage, summaryPage }) => {
+        await authenticatedAppointmentPage.fillAndSubmit({
+          ...DEFAULT_APPOINTMENT,
+          program,
+        });
+
+        await summaryPage.assertConfirmationMatches({
+          ...DEFAULT_APPOINTMENT,
+          program,
+        });
+      });
+    }
+  });
 });

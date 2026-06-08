@@ -20,3 +20,9 @@ export const DEFAULT_APPOINTMENT: AppointmentData = {
   visitDate: getLastDayOfCurrentMonth(),
   comment: 'Routine check-up — automated test run',
 };
+
+export const HealthcareProgram = {
+  MEDICARE: 'Medicare',
+  MEDICAID: 'Medicaid',
+  NONE: 'None',
+} as const;
